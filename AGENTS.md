@@ -25,9 +25,15 @@ Run lint and typecheck before declaring any task done.
 
 ## Navigation & Routing
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+- This project uses **React Navigation 7** (not Expo Router). Navigators live in `App.tsx`; route params are typed in `src/navigation/types.ts`.
+- In React Navigation 7, `navigate` does not go back to an existing screen: use `popTo` for that.
+
+## Project layout
+
+- `src/logic/` pure TypeScript (no React): nutrition math, ingredient and label analysis, Open Food Facts, reducer, backup. Covered by `__tests__/`.
+- `src/theme/` palettes (contrast checked in `__tests__/theme.test.ts`) and in-app font scale.
+- `src/screens/`, `src/components/` UI. Every interactive element has an accessibility label and a `testID`.
+- All user data stays on the device (AsyncStorage). No backend, no login.
 
 ## Building with EAS
 

@@ -1,25 +1,54 @@
 {
   "expo": {
-    "name": "glicorotulo",
-    "slug": "glicorotulo",
+    "name": "Rótulo Claro",
+    "slug": "rotulo-claro",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.carolpaier.rotuloclaro"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#FFF0F4",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.carolpaier.rotuloclaro"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "name": "Rótulo Claro",
+      "shortName": "Rótulo Claro",
+      "lang": "pt-BR",
+      "themeColor": "#FFF8F2",
+      "backgroundColor": "#FFF8F2"
+    },
+    "plugins": [
+      "expo-sharing",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "O Rótulo Claro usa a câmera só para ler o código de barras dos alimentos.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "O Rótulo Claro usa suas fotos só para guardar a foto da tabela nutricional que você escolher.",
+          "cameraPermission": "O Rótulo Claro usa a câmera para ler o código de barras e fotografar a tabela nutricional.",
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "experiments": {
+      "baseUrl": "/rotulo-claro"
     }
   }
 }
