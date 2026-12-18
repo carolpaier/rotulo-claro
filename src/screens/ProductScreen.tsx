@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Platform, View } from 'react-native';
 import { notify } from '../platform/dialogs';
-import * as Speech from 'expo-speech';
+import { speak, stopSpeaking } from '../platform/speak';
 import { useAppState } from '../state/AppState';
 import { AppText, Button, Card, Field, MascotSays, Screen, Tip } from '../components/ui';
 import { Mascot } from '../components/Mascot';
@@ -24,6 +24,19 @@ export function ProductScreen({ route, navigation }: RootProps<'Product'>) {
   const initialId = id ?? (barcode && data.products[barcode] ? barcode : null);
   const [state, setState] = useState<LoadState>(initialId ? { kind: 'ready', id: initialId } : { kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  const [slow, setSlow] = useState(false);
+
+  useEffect(() => {
+    if (state.kind !== 'loading') return;
+    const t = setTimeout(() => setSlow(true), 5000);
+    return () => clearTimeout(t);
+  }, [state.kind, attempt]);
+
+  const saveForLater = (code: string) => {
+    dispatch({ type: 'addPending', code, at: new Date().toISOString() });
+    notify('Guardado!', 'O código ficou em “Para consultar depois”, na tela inicial.');
+    navigation.goBack();
+  };
 
   useEffect(() => {
     if (state.kind !== 'loading' || !barcode) return;
@@ -46,7 +59,7 @@ export function ProductScreen({ route, navigation }: RootProps<'Product'>) {
     if (initialId && data.products[initialId]) dispatch({ type: 'viewProduct', product: data.products[initialId] });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => () => void Speech.stop(), []);
+  useEffect(() => () => stopSpeaking(), []);
 
   if (state.kind === 'loading') {
     return (
@@ -56,6 +69,12 @@ export function ProductScreen({ route, navigation }: RootProps<'Product'>) {
           <ActivityIndicator size="large" color={c.primary} />
           <AppText accessibilityLiveRegion="polite">Procurando o produto…</AppText>
         </View>
+        {slow && barcode ? (
+          <Card tone="pink">
+            <AppText accessibilityLiveRegion="polite">Está demorando. Você pode guardar o código e consultar depois, com mais calma.</AppText>
+            <Button title="Guardar para consultar depois" onPress={() => saveForLater(barcode)} testID="product-save-later" />
+          </Card>
+        ) : null}
       </Screen>
     );
   }
@@ -71,11 +90,15 @@ export function ProductScreen({ route, navigation }: RootProps<'Product'>) {
         </MascotSays>
         <Button title="Digitar a tabela da embalagem" onPress={() => navigation.replace('ManualEntry', { barcode: state.barcode })} testID="product-manual" />
         {!notFound ? (
+          <Button title="Guardar para consultar depois" onPress={() => saveForLater(state.barcode)} testID="product-error-save-later" />
+        ) : null}
+        {!notFound ? (
           <Button
             title="Tentar de novo"
             variant="secondary"
             onPress={() => {
               setState({ kind: 'loading' });
+              setSlow(false);
               setAttempt((a) => a + 1);
             }}
             testID="product-retry"
@@ -249,12 +272,14 @@ function ProductDetails({ productId, onCompare, onEdit }: { productId: string; o
         variant="secondary"
         icon={<SpeakerIcon color={c.secondary} />}
         hint="Lê em voz alta o resumo do produto"
-        onPress={() => {
-          Speech.stop();
-          Speech.speak(spokenSummary(product, grams), { language: 'pt-BR', rate: 0.95 });
-        }}
+        onPress={() => speak(spokenSummary(product, grams))}
         testID="product-speak"
       />
+      {Platform.OS === 'web' ? (
+        <AppText variant="small" color={c.textMuted} center>
+          Sem som? Confira se o iPhone não está no modo silencioso e se o volume está alto.
+        </AppText>
+      ) : null}
       <Card>
         <AppText variant="heading">Na tabela</AppText>
         <Row label="Açúcares" value={formatGrams(n.sugars)} />

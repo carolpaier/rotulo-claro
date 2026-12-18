@@ -31,5 +31,6 @@ export function mergeData(local: AppData, remote: AppData): AppData {
     settings: local.settings,
     showTourOnOpen: local.showTourOnOpen,
     dismissedTips: unique([...local.dismissedTips, ...remote.dismissedTips]),
+    pending: Array.from(new Map([...remote.pending, ...local.pending].map((p) => [p.code, p])).values()).filter((p) => !products[p.code]),
   });
 }

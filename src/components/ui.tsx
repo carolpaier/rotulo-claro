@@ -173,7 +173,7 @@ export function Field({
   );
 }
 
-export function SwitchRow({ label, value, onValueChange, testID }: { label: string; value: boolean; onValueChange: (v: boolean) => void; testID?: string }) {
+export function SwitchRow({ label, value, onValueChange, testID, textColor }: { label: string; value: boolean; onValueChange: (v: boolean) => void; testID?: string; textColor?: string }) {
   const { c } = useTheme();
   return (
     <Pressable
@@ -185,7 +185,7 @@ export function SwitchRow({ label, value, onValueChange, testID }: { label: stri
       testID={testID}
     >
       <View style={{ flex: 1 }}>
-        <AppText>{label}</AppText>
+        <AppText color={textColor}>{label}</AppText>
       </View>
       <Switch
         value={value}

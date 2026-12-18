@@ -1,16 +1,22 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AppText, Button, Screen } from '../components/ui';
+import { AppText, Button, Screen, SwitchRow } from '../components/ui';
 import { Mascot } from '../components/Mascot';
 import { RootProps } from '../navigation/types';
 import { isValidBarcode } from '../logic/openFoodFacts';
+import { useAppState } from '../state/AppState';
 
 export function ScannerScreen({ navigation }: RootProps<'Scanner'>) {
   const [permission, requestPermission] = useCameraPermissions();
   const scanned = useRef(false);
+  const lastCode = useRef<{ code: string; at: number } | null>(null);
   const insets = useSafeAreaInsets();
+  const { data, dispatch } = useAppState();
+  const [batch, setBatch] = useState(false);
+  const [lastSaved, setLastSaved] = useState<string | null>(null);
+  const waitingCount = data.pending.filter((p) => p.status === 'waiting').length;
 
   if (!permission) return <Screen><AppText>Abrindo a câmera…</AppText></Screen>;
 
@@ -38,23 +44,43 @@ export function ScannerScreen({ navigation }: RootProps<'Scanner'>) {
         style={StyleSheet.absoluteFill}
         facing="back"
         barcodeScannerSettings={{ barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e'] }}
-        onBarcodeScanned={({ data }) => {
-          const code = String(data).replace(/\D/g, '');
-          if (scanned.current || !isValidBarcode(code)) return;
+        onBarcodeScanned={({ data: raw }) => {
+          const code = String(raw).replace(/\D/g, '');
+          if (!isValidBarcode(code)) return;
+          if (batch) {
+            // Modo vários: guarda e continua lendo. Ignora o mesmo código lido de novo em seguida.
+            const now = Date.now();
+            if (lastCode.current && lastCode.current.code === code && now - lastCode.current.at < 3000) return;
+            lastCode.current = { code, at: now };
+            dispatch({ type: 'addPending', code, at: new Date(now).toISOString() });
+            setLastSaved(code);
+            return;
+          }
+          if (scanned.current) return;
           scanned.current = true;
           navigation.replace('Product', { barcode: code });
         }}
         accessibilityLabel="Câmera lendo o código de barras"
       />
       <View style={[styles.overlay, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }]} pointerEvents="box-none">
-        <View style={styles.bubble}>
-          <AppText color="#FFFFFF" center bold>
-            Aponte para as barrinhas do código. A leitura é automática.
-          </AppText>
+        <View style={{ width: '100%', gap: 10 }}>
+          <View style={styles.bubble}>
+            <AppText color="#FFFFFF" center bold>
+              {batch ? 'Modo vários: cada código lido é guardado para consultar depois.' : 'Aponte para as barrinhas do código. A leitura é automática.'}
+            </AppText>
+            {batch && lastSaved ? (
+              <AppText color="#FFFFFF" center accessibilityLiveRegion="assertive" testID="scanner-saved">
+                Guardado: {lastSaved} · {waitingCount} na lista
+              </AppText>
+            ) : null}
+          </View>
+          <View style={[styles.bubble, { paddingVertical: 4 }]}>
+            <SwitchRow label="Ler vários e consultar depois" value={batch} onValueChange={setBatch} testID="scanner-batch" textColor="#FFFFFF" />
+          </View>
         </View>
         <View style={styles.frame} accessible={false} />
         <View style={{ width: '100%' }}>
-          <Button title="Cancelar" variant="primary" onPress={() => navigation.goBack()} testID="scanner-cancel" />
+          <Button title={batch ? 'Concluir' : 'Cancelar'} variant="primary" onPress={() => navigation.goBack()} testID="scanner-cancel" />
         </View>
       </View>
     </View>

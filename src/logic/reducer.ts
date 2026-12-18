@@ -18,6 +18,9 @@ export type Action =
   | { type: 'setShowTour'; value: boolean }
   | { type: 'dismissTip'; tip: string }
   | { type: 'resetTips' }
+  | { type: 'addPending'; code: string; at: string }
+  | { type: 'removePending'; code: string }
+  | { type: 'markPendingNotFound'; code: string }
   | { type: 'eraseAll' };
 
 /** Remove do armazenamento os produtos que não estão em uso em lugar nenhum. */
@@ -58,6 +61,7 @@ export function reducer(state: AppData, action: Action): AppData {
         ...state,
         products: { ...state.products, [product.id]: product },
         recentIds: [product.id, ...state.recentIds.filter((id) => id !== product.id)],
+        pending: state.pending.filter((p) => p.code !== product.id),
       });
     }
     case 'updateProduct':
@@ -103,6 +107,15 @@ export function reducer(state: AppData, action: Action): AppData {
       return state.dismissedTips.includes(action.tip) ? state : { ...state, dismissedTips: [...state.dismissedTips, action.tip] };
     case 'resetTips':
       return { ...state, dismissedTips: [] };
+    case 'addPending': {
+      // Se já foi consultado com sucesso, não precisa guardar.
+      if (state.products[action.code] || state.pending.some((p) => p.code === action.code)) return state;
+      return { ...state, pending: [...state.pending, { code: action.code, at: action.at, status: 'waiting' }] };
+    }
+    case 'removePending':
+      return { ...state, pending: state.pending.filter((p) => p.code !== action.code) };
+    case 'markPendingNotFound':
+      return { ...state, pending: state.pending.map((p) => (p.code === action.code ? { ...p, status: 'not-found' } : p)) };
     case 'eraseAll':
       // Apaga tudo, mas mantém as preferências de tema e letra.
       return {
@@ -115,6 +128,7 @@ export function reducer(state: AppData, action: Action): AppData {
         settings: state.settings,
         showTourOnOpen: true,
         dismissedTips: [],
+        pending: [],
       };
   }
 }

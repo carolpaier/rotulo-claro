@@ -17,6 +17,9 @@ for (const f of ['apple-touch-icon.png', 'icon-192.png', 'icon-512.png']) {
   fs.copyFileSync(path.join(icons, f), path.join(dist, f));
 }
 
+// Leitor de código de barras (WebAssembly) servido pelo próprio site: ver src/platform/warmScanner.web.ts
+fs.copyFileSync(require.resolve('zxing-wasm/reader/zxing_reader.wasm'), path.join(dist, 'zxing_reader.wasm'));
+
 const manifest = {
   name: 'Rótulo Claro',
   short_name: 'Rótulo Claro',

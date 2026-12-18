@@ -51,6 +51,11 @@ export function sanitize(raw: Record<string, any>): AppData {
     userName: typeof raw.userName === 'string' && raw.userName.trim() ? raw.userName.trim() : null,
     products: validProducts,
     recentIds: Array.isArray(raw.recentIds) ? raw.recentIds.filter((id: unknown) => typeof id === 'string' && id in validProducts) : [],
+    pending: Array.isArray(raw.pending)
+      ? raw.pending
+          .filter((p: any) => isObj(p) && typeof p.code === 'string' && /^\d{8,14}$/.test(p.code))
+          .map((p: any) => ({ code: p.code, at: typeof p.at === 'string' ? p.at : new Date(0).toISOString(), status: p.status === 'not-found' ? 'not-found' : 'waiting' }))
+      : [],
     favorites: Array.isArray(raw.favorites) ? raw.favorites.filter((id: unknown) => typeof id === 'string' && id in validProducts) : [],
     showTourOnOpen: typeof raw.showTourOnOpen === 'boolean' ? raw.showTourOnOpen : base.showTourOnOpen,
     dismissedTips: Array.isArray(raw.dismissedTips) ? raw.dismissedTips.filter((t: unknown) => typeof t === 'string') : [],

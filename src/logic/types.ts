@@ -51,6 +51,14 @@ export interface DiaryEntry {
   at: string;
 }
 
+/** Código guardado para consultar depois (ex.: internet lenta no mercado). */
+export interface PendingScan {
+  code: string;
+  at: string;
+  /** 'not-found' = a base não conhece; a pessoa pode digitar a tabela. */
+  status: 'waiting' | 'not-found';
+}
+
 export type ThemeMode = 'system' | 'light' | 'dark';
 
 export interface Settings {
@@ -73,6 +81,8 @@ export interface AppData {
   showTourOnOpen: boolean;
   /** Dicas de tela que a pessoa marcou como "não mostrar mais". */
   dismissedTips: string[];
+  /** Códigos guardados para consultar depois, em lote. */
+  pending: PendingScan[];
 }
 
 /** Quantos produtos não favoritos ficam no histórico. */
@@ -99,4 +109,5 @@ export const initialData = (): AppData => ({
   settings: { themeMode: 'system', fontLevel: DEFAULT_FONT_LEVEL },
   showTourOnOpen: true,
   dismissedTips: [],
+  pending: [],
 });

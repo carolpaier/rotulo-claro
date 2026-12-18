@@ -1,7 +1,7 @@
 import { analyzeIngredients } from '../src/logic/ingredients';
 import { detectClaims } from '../src/logic/claims';
 import { formatTeaspoons, gramsPerUnit, nutrientsFor, parseNumber, parseServingUnits, per100FromServing, pluralize, toTeaspoons, spokenSummary, unitsText } from '../src/logic/nutrition';
-import { isValidBarcode, lookupBarcode, parseOffResponse } from '../src/logic/openFoodFacts';
+import { isValidBarcode, lookupBarcode, lookupMany, parseOffResponse } from '../src/logic/openFoodFacts';
 import { compareProducts, isSimilar } from '../src/logic/compare';
 import { createBackup, parseBackup } from '../src/logic/backup';
 import { entriesOfDay, previousDays, totalOf } from '../src/logic/diary';
@@ -341,5 +341,39 @@ describe('juntar com a nuvem', () => {
   test('sem nome local usa o da conta', () => {
     const remote = { ...initialData(), userName: 'Carol' };
     expect(mergeData(initialData(), remote).userName).toBe('Carol');
+  });
+});
+
+describe('consultar depois', () => {
+  test('busca que demora vira erro com sugestão de guardar', async () => {
+    const never = (() => new Promise(() => {})) as unknown as typeof fetch;
+    const r = await lookupBarcode('7891000100103', never, true, 50);
+    expect(r.status).toBe('error');
+    expect(r.status === 'error' && r.message).toContain('consultar depois');
+  });
+  test('guarda códigos sem repetir e limpa ao consultar', () => {
+    let s = initialData();
+    s = reducer(s, { type: 'addPending', code: '7891000100103', at: 'x' });
+    s = reducer(s, { type: 'addPending', code: '7891000100103', at: 'y' });
+    s = reducer(s, { type: 'addPending', code: '7891000100110', at: 'z' });
+    expect(s.pending.map((p) => p.code)).toEqual(['7891000100103', '7891000100110']);
+    s = reducer(s, { type: 'markPendingNotFound', code: '7891000100110' });
+    expect(s.pending[1].status).toBe('not-found');
+    s = reducer(s, { type: 'viewProduct', product: product('7891000100103', 10) });
+    expect(s.pending.map((p) => p.code)).toEqual(['7891000100110']);
+    s = reducer(s, { type: 'addPending', code: '7891000100103', at: 'w' });
+    expect(s.pending).toHaveLength(1);
+  });
+  test('lote para no primeiro erro de conexão', async () => {
+    const seen: string[] = [];
+    const fake = async (c: string) =>
+      c === '2' ? ({ status: 'error', message: 'x' } as const) : c === '1' ? ({ status: 'not-found' } as const) : ({ status: 'not-found' } as const);
+    const r = await lookupMany(['1', '2', '3'], (c) => seen.push(c), fake);
+    expect(r).toBe('stopped');
+    expect(seen).toEqual(['1', '2']);
+  });
+  test('cópia antiga sem lista de pendentes é aceita', () => {
+    const r = parseBackup(JSON.stringify({ app: 'rotulo-claro', version: 1, data: { pending: [{ code: 'abc' }, { code: '7891000100103', status: 'x' }] } }));
+    expect(r.ok && r.data.pending).toEqual([{ code: '7891000100103', at: new Date(0).toISOString(), status: 'waiting' }]);
   });
 });

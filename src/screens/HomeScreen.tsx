@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useAppState } from '../state/AppState';
@@ -6,6 +6,8 @@ import { AppText, Button, Card, Field, Screen, Tip } from '../components/ui';
 import { ProductRow } from '../components/ProductRow';
 import { ScanIcon } from '../components/Icons';
 import { BarcodeHelp } from '../components/BarcodeHelp';
+import { PendingCard } from '../components/PendingCard';
+import { warmScanner } from '../platform/warmScanner';
 import { useTheme } from '../theme/ThemeContext';
 import { RootNav } from '../navigation/types';
 import { isValidBarcode } from '../logic/openFoodFacts';
@@ -17,6 +19,9 @@ export function HomeScreen() {
   const [code, setCode] = useState('');
   const [codeError, setCodeError] = useState<string | null>(null);
   const [showHelp, setShowHelp] = useState(false);
+
+  // Na versão web, já começa a carregar o leitor de código de barras.
+  useEffect(() => warmScanner(), []);
 
   const openCode = () => {
     const clean = code.replace(/\D/g, '');
@@ -77,6 +82,8 @@ export function HomeScreen() {
         {showHelp ? <BarcodeHelp /> : null}
         <Button title="Produto sem código? Digitar a tabela" variant="ghost" onPress={() => nav.navigate('ManualEntry', {})} testID="home-manual" />
       </Card>
+
+      <PendingCard />
 
       <AppText variant="heading">Últimos consultados</AppText>
       {recents.length === 0 ? (
