@@ -33,7 +33,8 @@ Run lint and typecheck before declaring any task done.
 - `src/logic/` pure TypeScript (no React): nutrition math, ingredient and label analysis, Open Food Facts, reducer, backup. Covered by `__tests__/`.
 - `src/theme/` palettes (contrast checked in `__tests__/theme.test.ts`) and in-app font scale.
 - `src/screens/`, `src/components/` UI. Every interactive element has an accessibility label and a `testID`.
-- All user data stays on the device (AsyncStorage). No backend, no login.
+- User data lives on the device (AsyncStorage). Optional Google login (web only for now) syncs a copy to Supabase: `src/cloud/`, table in `supabase/schema.sql` (RLS: each user only their own row). Without `EXPO_PUBLIC_SUPABASE_*` env vars the app works with no login.
+- Web build is published to GitHub Pages by `.github/workflows/deploy-web.yml` (base path `/rotulo-claro`). Use `src/platform/` helpers for dialogs and files: `Alert` does nothing on web.
 
 ## Building with EAS
 

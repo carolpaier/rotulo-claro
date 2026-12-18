@@ -21,9 +21,22 @@ App para Android e iPhone que ajuda pessoas com diabetes a entender os rótulos 
 
 ### Privacidade
 
-- Tudo fica salvo no celular, sem login e sem servidor.
+- Tudo fica salvo no aparelho. Com o login do Google (opcional), uma cópia vai para a sua conta no Supabase.
 - Para a internet só vai o número do código de barras, para buscar o produto no [Open Food Facts](https://world.openfoodfacts.org).
 - O histórico guarda os 15 últimos produtos que não são favoritos. Os mais antigos saem sozinhos.
+
+## Versão web
+
+Endereço: **https://carolpaier.github.io/rotulo-claro/**
+
+A cada envio para a branch `main`, o GitHub Actions roda os testes e publica a versão web no GitHub Pages. No iPhone, abra no Safari e use **Compartilhar › Adicionar à Tela de Início**: o app vira um ícone e o Safari não apaga os dados.
+
+### Login com Google (Supabase)
+
+- Projeto Supabase: `rotulo-claro`. Tabela e regras de acesso em `supabase/schema.sql`.
+- O endereço e a chave pública ficam em **Settings › Secrets and variables › Actions › Variables** do repositório: `SUPABASE_URL` e `SUPABASE_ANON_KEY`.
+- Para rodar localmente com login, copie `.env.example` para `.env` e preencha.
+- Sem essas variáveis, o app funciona normalmente, só que sem conta.
 
 ## Como rodar no seu celular
 

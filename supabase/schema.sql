@@ -25,3 +25,7 @@ create policy "alterar os próprios dados" on public.app_data
 drop policy if exists "apagar os próprios dados" on public.app_data;
 create policy "apagar os próprios dados" on public.app_data
   for delete to authenticated using ((select auth.uid()) = user_id);
+
+-- Acesso pela API só para quem está logado (a RLS acima limita a cada pessoa).
+revoke all on public.app_data from anon;
+grant select, insert, update, delete on public.app_data to authenticated;
