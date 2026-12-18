@@ -10,6 +10,7 @@ import { PhotoThumb } from '../components/TablePhoto';
 import { useTheme } from '../theme/ThemeContext';
 import { RootProps } from '../navigation/types';
 import { lookupBarcode } from '../logic/openFoodFacts';
+import { newId } from '../logic/ids';
 import { analyzeIngredients } from '../logic/ingredients';
 import { detectClaims } from '../logic/claims';
 import { defaultPortion, formatGrams, formatTeaspoons, gramsPerUnit, nutrientsFor, parseNumber, round1, spokenSummary, unitsText } from '../logic/nutrition';
@@ -136,7 +137,7 @@ function ProductDetails({ productId, onCompare, onEdit }: { productId: string; o
     dispatch({
       type: 'addDiary',
       entry: {
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        id: newId(),
         productId,
         productName: product.name,
         grams,

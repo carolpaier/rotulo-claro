@@ -20,6 +20,7 @@ import { FavoritesScreen } from './src/screens/FavoritesScreen';
 import { CompareScreen, PickProductScreen } from './src/screens/CompareScreen';
 import { MyDayScreen } from './src/screens/MyDayScreen';
 import { LearnScreen, MoreScreen, SettingsScreen } from './src/screens/MoreScreens';
+import { PrivacyScreen } from './src/screens/PrivacyScreen';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -98,6 +99,7 @@ function Root() {
           <Stack.Screen name="Tour" component={TourScreen} options={{ title: 'Apresentação', presentation: 'modal' }} />
           <Stack.Screen name="Learn" component={LearnScreen} options={{ title: 'Saiba mais' }} />
           <Stack.Screen name="Settings" component={SettingsScreen} options={{ title: 'Ajustes' }} />
+          <Stack.Screen name="Privacy" component={PrivacyScreen} options={{ title: 'Privacidade' }} />
         </Stack.Navigator>
       )}
     </NavigationContainer>

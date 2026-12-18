@@ -1,0 +1,81 @@
+{
+  "title": "Política de privacidade do Rótulo Claro",
+  "updated": "18 de dezembro de 2026",
+  "intro": "O Rótulo Claro ajuda a entender os rótulos dos alimentos. Esta página explica, em linguagem simples, quais dados o app usa, onde eles ficam e o que você pode fazer com eles. O app está em fase de teste.",
+  "sections": [
+    {
+      "heading": "Quem é a responsável",
+      "paragraphs": [
+        "O Rótulo Claro é um projeto pessoal de Caroline Paier. Para qualquer dúvida ou pedido sobre seus dados, escreva para carolinelopespaier@gmail.com."
+      ]
+    },
+    {
+      "heading": "Quais dados o app usa",
+      "items": [
+        "Seu nome ou apelido, que você digita ou que vem da sua conta Google.",
+        "Seu e-mail, só se você entrar com o Google.",
+        "Os produtos que você consulta, os favoritos, as comparações, os preços que você digita e as correções que faz nas tabelas.",
+        "O que você anota no “Meu dia” (o que comeu, quanto e a que horas).",
+        "Suas preferências: tamanho da letra, tema e dicas já vistas."
+      ],
+      "paragraphs": [
+        "O que você anota no “Meu dia” pode revelar informações sobre a sua saúde. Por isso, guardar esses dados na nuvem é opcional: sem login, nada sai do seu aparelho."
+      ]
+    },
+    {
+      "heading": "O que o app não coleta",
+      "items": [
+        "Não pede CPF, telefone, endereço, data de nascimento nem diagnóstico.",
+        "Não usa anúncios, rastreadores ou ferramentas de análise de uso.",
+        "Não vende nem compartilha seus dados com ninguém."
+      ]
+    },
+    {
+      "heading": "Onde os dados ficam",
+      "items": [
+        "Sem login: só no seu aparelho (no navegador ou no app). Se você apagar os dados do navegador ou desinstalar o app, eles somem.",
+        "Com login do Google: uma cópia fica no Supabase, serviço de banco de dados usado pelo app, em servidores nos Estados Unidos. Só a sua conta consegue ler e alterar os seus dados.",
+        "Fotos de tabelas (no app de celular): ficam só no aparelho e não vão para a nuvem."
+      ]
+    },
+    {
+      "heading": "Serviços de terceiros",
+      "items": [
+        "Open Food Facts: para buscar um produto, o app envia apenas o número do código de barras. Nada sobre você é enviado.",
+        "Google: usado somente para o login. O app recebe seu nome e e-mail.",
+        "Supabase: guarda a cópia dos dados de quem entra com o Google.",
+        "GitHub Pages: hospeda a versão web do app."
+      ]
+    },
+    {
+      "heading": "Câmera",
+      "paragraphs": [
+        "A câmera é usada só para ler o código de barras, e no app de celular também para fotografar a tabela nutricional quando você pede. Nenhuma imagem da leitura é guardada ou enviada."
+      ]
+    },
+    {
+      "heading": "Seus direitos",
+      "paragraphs": [
+        "Pela Lei Geral de Proteção de Dados (LGPD), você pode ver, corrigir, levar e apagar seus dados a qualquer momento:"
+      ],
+      "items": [
+        "Ver e corrigir: tudo aparece dentro do próprio app.",
+        "Levar: em Mais › Ajustes › “Salvar cópia” você baixa um arquivo com todos os seus dados.",
+        "Apagar do aparelho: Mais › Ajustes › “Apagar todos os dados”.",
+        "Apagar da nuvem: Mais › Ajustes › “Apagar meus dados da conta”, ou peça pelo e-mail acima."
+      ]
+    },
+    {
+      "heading": "Aviso importante",
+      "paragraphs": [
+        "O Rótulo Claro explica e compara rótulos. Ele não substitui o acompanhamento com médico ou nutricionista, e os dados dos produtos podem ter erros. Confira sempre com a embalagem."
+      ]
+    },
+    {
+      "heading": "Mudanças nesta política",
+      "paragraphs": [
+        "Se esta política mudar, a data no topo da página é atualizada e a mudança aparece no app."
+      ]
+    }
+  ]
+}

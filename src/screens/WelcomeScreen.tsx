@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { PrivacyScreen } from './PrivacyScreen';
 import { View } from 'react-native';
 import { useAppState } from '../state/AppState';
 import { AppText, Button, Field, Screen } from '../components/ui';
@@ -13,6 +14,17 @@ export function WelcomeScreen() {
   const { c } = useTheme();
   const [name, setName] = useState('');
   const cloud = useCloud();
+  const [showPrivacy, setShowPrivacy] = useState(false);
+  if (showPrivacy) {
+    return (
+      <View style={{ flex: 1 }}>
+        <PrivacyScreen />
+        <View style={{ padding: 16, backgroundColor: c.background }}>
+          <Button title="Voltar" onPress={() => setShowPrivacy(false)} testID="welcome-privacy-back" />
+        </View>
+      </View>
+    );
+  }
   const save = () => {
     if (name.trim()) dispatch({ type: 'setName', name });
   };
@@ -44,6 +56,7 @@ export function WelcomeScreen() {
           ? 'Com a conta Google, seus dados ficam guardados na sua conta. Sem conta, ficam só neste aparelho.'
           : 'Seus dados ficam só neste celular. Não precisa de e-mail nem senha.'}
       </AppText>
+      <Button title="Política de privacidade" variant="ghost" onPress={() => setShowPrivacy(true)} testID="welcome-privacy" />
     </Screen>
   );
 }

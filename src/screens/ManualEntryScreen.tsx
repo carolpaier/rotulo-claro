@@ -6,6 +6,7 @@ import { useTheme } from '../theme/ThemeContext';
 import { RootProps } from '../navigation/types';
 import { nutrientsFor, parseNumber, per100FromServing, pluralize, round1 } from '../logic/nutrition';
 import { Product } from '../logic/types';
+import { newId } from '../logic/ids';
 import { deletePhoto } from '../storage/photos';
 
 // Formulário da tabela: cria um produto novo ou corrige/completa um existente.
@@ -17,7 +18,7 @@ export function ManualEntryScreen({ route, navigation }: RootProps<'ManualEntry'
   const { c } = useTheme();
   const existing = route.params?.id ? data.products[route.params.id] : undefined;
   const barcode = existing?.barcode ?? route.params?.barcode ?? null;
-  const productId = useMemo(() => existing?.id ?? barcode ?? `manual-${Date.now()}`, [existing, barcode]);
+  const [productId] = useState(() => existing?.id ?? barcode ?? newId('manual'));
 
   useLayoutEffect(() => {
     navigation.setOptions({ title: existing ? 'Corrigir produto' : 'Digitar a tabela' });

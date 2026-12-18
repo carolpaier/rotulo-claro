@@ -21,6 +21,7 @@ export function MoreScreen() {
       <Button title="Saiba mais: frases da embalagem" variant="secondary" onPress={() => nav.navigate('Learn')} testID="more-learn" />
       <Button title="Ajustes: letra, tema e cópia dos dados" variant="secondary" onPress={() => nav.navigate('Settings')} testID="more-settings" />
       <Button title="Ver apresentação de novo" variant="secondary" onPress={() => nav.navigate('Tour')} testID="more-tour" />
+      <Button title="Política de privacidade" variant="secondary" onPress={() => nav.navigate('Privacy')} testID="more-privacy" />
       <Disclaimer />
     </Screen>
   );
@@ -129,6 +130,18 @@ export function SettingsScreen() {
                 {syncText[cloud.status] ?? ''}
               </AppText>
               <Button title="Sair da conta" variant="secondary" onPress={cloud.signOut} hint="Os dados continuam neste aparelho" testID="account-signout" />
+              <Button
+                title="Apagar meus dados da conta"
+                variant="danger"
+                hint="Apaga a cópia na nuvem e sai da conta. Os dados deste aparelho continuam."
+                onPress={async () => {
+                  const ok = await confirmAction('Apagar os dados da conta?', 'A cópia na nuvem será apagada e você sairá da conta. Os dados deste aparelho continuam aqui.', 'Apagar', true);
+                  if (!ok) return;
+                  const done = await cloud.deleteCloudData();
+                  notify(done ? 'Pronto' : 'Não deu certo', done ? 'Os dados da sua conta foram apagados.' : 'Não consegui apagar agora. Tente de novo ou escreva para o e-mail da política de privacidade.');
+                }}
+                testID="account-delete"
+              />
             </>
           ) : (
             <>

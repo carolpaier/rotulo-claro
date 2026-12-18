@@ -18,6 +18,7 @@ export type RootStackParamList = {
   Tour: undefined;
   Learn: undefined;
   Settings: undefined;
+  Privacy: undefined;
 };
 
 export type RootNav = NativeStackNavigationProp<RootStackParamList>;

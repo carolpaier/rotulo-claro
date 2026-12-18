@@ -17,6 +17,8 @@ interface Cloud {
   googleName: string | null;
   signIn: () => Promise<void>;
   signOut: () => Promise<void>;
+  /** Apaga a linha da pessoa no Supabase e sai da conta. */
+  deleteCloudData: () => Promise<boolean>;
 }
 
 const CloudCtx = createContext<Cloud>({
@@ -26,6 +28,7 @@ const CloudCtx = createContext<Cloud>({
   googleName: null,
   signIn: async () => {},
   signOut: async () => {},
+  deleteCloudData: async () => false,
 });
 
 export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
@@ -35,7 +38,9 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
   const ready = useRef(false); // só envia depois de juntar com a nuvem
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dataRef = useRef(data);
-  dataRef.current = data;
+  useEffect(() => {
+    dataRef.current = data;
+  }, [data]);
 
   useEffect(() => {
     if (!supabase || !cloudLoginAvailable) return;
@@ -49,7 +54,6 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
     if (!supabase || !loaded) return;
     if (!session) {
       ready.current = false;
-      if (cloudLoginAvailable) setStatus('signed-out');
       return;
     }
     let alive = true;
@@ -99,17 +103,28 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
     await supabase.auth.signOut();
   }, []);
 
+  const deleteCloudData = useCallback(async () => {
+    if (!supabase || !session) return false;
+    ready.current = false;
+    if (timer.current) clearTimeout(timer.current);
+    const { error } = await supabase.from(TABLE).delete().eq('user_id', session.user.id);
+    if (error) return false;
+    await supabase.auth.signOut();
+    return true;
+  }, [session]);
+
   const value = useMemo<Cloud>(() => {
     const meta = session?.user.user_metadata ?? {};
     return {
       available: cloudLoginAvailable,
-      status,
+      status: session ? status : cloudLoginAvailable ? 'signed-out' : 'off',
       email: session?.user.email ?? null,
       googleName: (meta.full_name || meta.name || null) as string | null,
       signIn,
       signOut,
+      deleteCloudData,
     };
-  }, [session, status, signIn, signOut]);
+  }, [session, status, signIn, signOut, deleteCloudData]);
 
   return <CloudCtx.Provider value={value}>{children}</CloudCtx.Provider>;
 }

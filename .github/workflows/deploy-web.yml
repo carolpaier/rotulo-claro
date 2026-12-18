@@ -28,6 +28,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      - run: npx expo lint
       - run: npm test -- --ci
       - run: npx expo export --platform web --output-dir dist
         env:

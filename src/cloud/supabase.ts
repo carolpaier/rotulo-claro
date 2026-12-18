@@ -9,6 +9,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 if (Platform.OS !== 'web') {
   // O Supabase precisa da classe URL completa, que o React Native não tem.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   require('react-native-url-polyfill/auto');
 }
 

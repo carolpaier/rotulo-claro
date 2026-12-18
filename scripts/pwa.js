@@ -49,4 +49,44 @@ let html = fs.readFileSync(indexPath, 'utf8');
 html = html.replace(/<html lang="[^"]*"/, '<html lang="pt-BR"');
 if (!html.includes('rel="manifest"')) html = html.replace('</head>', `    ${tags}\n  </head>`);
 fs.writeFileSync(indexPath, html);
+// Página pública da política de privacidade (mesmo texto da tela do app).
+const privacy = require('../src/content/privacy.json');
+const esc = (t) => String(t).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+const sections = privacy.sections
+  .map((s) => {
+    const ps = (s.paragraphs || []).map((p) => `<p>${esc(p)}</p>`).join('');
+    const items = s.items ? `<ul>${s.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : '';
+    return `<section><h2>${esc(s.heading)}</h2>${ps}${items}</section>`;
+  })
+  .join('\n');
+const page = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(privacy.title)}</title>
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFF8F2,#18151F);--ink:light-dark(#2E2538,#F4EFF8);--muted:light-dark(#5C5368,#C9C0D4);--card:light-dark(#FFFFFF,#24202D);--line:light-dark(#E6DCE8,#3B3547);--link:light-dark(#1E6F63,#7FDCC9)}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 20px 48px}
+h1{font-size:30px;line-height:1.2;margin:0 0 4px}h2{font-size:21px;margin:0 0 8px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:16px 0}
+.muted{color:var(--muted);font-size:16px}a{color:var(--link)}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>${esc(privacy.title)}</h1>
+<p class="muted">Atualizada em ${esc(privacy.updated)}</p>
+<p>${esc(privacy.intro)}</p>
+${sections}
+<p><a href="./">Abrir o Rótulo Claro</a></p>
+</main>
+</body>
+</html>
+`;
+fs.writeFileSync(path.join(dist, 'privacidade.html'), page);
+
 console.log('PWA pronto em', dist);
