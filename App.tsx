@@ -76,7 +76,10 @@ function Root() {
   };
 
   return (
-    <NavigationContainer theme={navTheme}>
+    <NavigationContainer
+      theme={navTheme}
+      documentTitle={{ formatter: (options) => (options?.title ? `${options.title} · Rótulo Claro` : 'Rótulo Claro') }}
+    >
       <StatusBar style={c.dark ? 'light' : 'dark'} />
       {!data.userName ? (
         <WelcomeScreen />
